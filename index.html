@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto de Salesforce · Cristina Jimenez Galindo</title>
+<meta name="description" content="Proyecto de Salesforce de Cristina Jimenez Galindo: sistema de arrendamiento digital en Salesforce.">
+<style>
+:root{--azul:#2f5bea;--azul2:#4338ca;--tinta:#111827;--gris:#4b5563;--suave:#6b7280;--borde:#e5e7eb;--fondo:#f3f5fb;--chip:#eef2ff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--fondo);color:var(--tinta);line-height:1.5;-webkit-font-smoothing:antialiased}
+.envoltura{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+.hero{background:linear-gradient(120deg,#2563eb 0%,#3b4fe0 45%,#4338ca 100%);color:#fff;border-radius:16px;padding:40px 36px;box-shadow:0 10px 30px rgba(55,65,200,.18)}
+.insignia{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 10px;border-radius:999px}
+.hero h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:16px 0 12px;font-weight:800;letter-spacing:-.01em}
+.hero p{margin:0;max-width:640px;color:rgba(255,255,255,.9);font-size:16px}
+.contacto{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.contacto a{color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.4)}
+.contacto a:hover{background:rgba(255,255,255,.12)}
+.cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px;max-width:640px}
+.cifra{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px 12px}
+.cifra b{display:block;font-size:22px;line-height:1.1}
+.cifra span{font-size:12px;color:rgba(255,255,255,.8)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 20px}
+.filtros button{font:inherit;font-size:14px;font-weight:600;color:var(--azul);background:#fff;border:1.5px solid #c7d2fe;border-radius:999px;padding:7px 15px;cursor:pointer}
+.filtros button[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:transform .15s,box-shadow .15s}
+.tarjeta:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(17,24,39,.08)}
+.miniatura{aspect-ratio:16/10;background:#f8fafc;border-bottom:1px solid var(--borde);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.miniatura svg{width:100%;height:100%;display:block}
+.cuerpo{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.categoria{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.tarjeta h3{font-size:17px;margin:6px 0 8px;line-height:1.3}
+.tarjeta p{font-size:14px;color:var(--gris);margin:0 0 12px}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.etiquetas span{font-size:12px;font-weight:600;color:#3730a3;background:var(--chip);border-radius:6px;padding:3px 8px}
+.acciones{margin-top:auto;display:flex;gap:8px}
+.acciones button{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer}
+.primario{background:var(--azul);color:#fff;border:1.5px solid var(--azul)}
+.secundario{background:#fff;color:var(--azul);border:1.5px solid #c7d2fe}
+.nota{font-size:13px;color:var(--suave);margin-top:28px;text-align:center}
+/* ventana de detalle */
+.velo{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;padding:32px 16px;overflow-y:auto;z-index:20}
+.velo.abierto{display:flex}
+.ventana{background:#fff;border-radius:16px;max-width:860px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden}
+.ventana header{padding:22px 26px 0;position:relative}
+.ventana h2{margin:6px 40px 4px 0;font-size:24px;line-height:1.25}
+.cerrar{position:absolute;top:16px;right:16px;font:inherit;font-size:22px;line-height:1;background:#f1f5f9;border:0;border-radius:8px;width:36px;height:36px;cursor:pointer;color:var(--gris)}
+.pestanas{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin-top:14px}
+.pestanas button{font:inherit;font-size:14px;font-weight:600;background:none;border:0;border-bottom:2.5px solid transparent;padding:10px 12px;color:var(--suave);cursor:pointer}
+.pestanas button[aria-selected="true"]{color:var(--azul);border-bottom-color:var(--azul)}
+.contenido{padding:22px 26px 28px}
+.contenido h4{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--azul2);margin:22px 0 6px}
+.contenido h4:first-child{margin-top:0}
+.contenido p,.contenido li{font-size:15px;color:#1f2937}
+.contenido ul{padding-left:20px;margin:6px 0}
+.contenido li{margin:4px 0}
+.contenido .diagrama{border:1px solid var(--borde);border-radius:12px;background:#f8fafc;margin:4px 0 6px}
+.contenido .diagrama svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+figure{margin:14px 0;border:1px solid var(--borde);border-radius:10px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{font-size:13px;color:var(--gris);padding:8px 12px;background:#f8fafc;border-top:1px solid var(--borde)}
+.tabla{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+.tabla td{border-top:1px solid var(--borde);padding:8px 6px;vertical-align:top}
+.tabla td:first-child{color:var(--suave);width:34%;font-weight:600}
+.zoom{position:fixed;inset:0;background:rgba(15,23,42,.92);display:none;align-items:center;justify-content:center;z-index:40;cursor:zoom-out;padding:16px}
+.zoom.abierto{display:flex}
+.zoom img{max-width:100%;max-height:100%;border-radius:6px}
+@media (max-width:900px){.rejilla{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.rejilla{grid-template-columns:1fr}.hero{padding:28px 22px}.cifras{grid-template-columns:repeat(2,1fr)}.ventana header,.contenido{padding-left:18px;padding-right:18px}}
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <section class="hero">
+    <span class="insignia">Salesforce Portfolio</span>
+    <h1>Proyecto de Salesforce</h1>
+    <p id="intro"></p>
+    <div class="contacto" id="contacto"></div>
+    <div class="cifras" id="cifras"></div>
+  </section>
+
+  <nav class="filtros" id="filtros" aria-label="Filtrar por tipo de solución"></nav>
+  <main class="rejilla" id="rejilla"></main>
+  <p class="nota" id="nota"></p>
+</div>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true" aria-labelledby="titulo-ventana">
+  <div class="ventana">
+    <header>
+      <span class="categoria" id="cat-ventana"></span>
+      <h2 id="titulo-ventana"></h2>
+      <button class="cerrar" id="cerrar" aria-label="Cerrar">&times;</button>
+      <div class="pestanas" role="tablist">
+        <button role="tab" id="tab-caso" aria-selected="true">Caso de uso</button>
+        <button role="tab" id="tab-tec" aria-selected="false">Detalles técnicos</button>
+      </div>
+    </header>
+    <div class="contenido" id="contenido"></div>
+  </div>
+</div>
+<div class="zoom" id="zoom"><img alt=""></div>
+
+<script>
+// Enlaces de contacto: escribe aquí los tuyos. Los vacíos no se muestran.
+const CONTACTO = { linkedin: "", trailhead: "", email: "", demo: "" };
+const PERFIL = {
+ "intro": "Soy Cristina Jimenez Galindo, Salesforce Administrator. Aquí muestro un sistema de arrendamiento digital para una empresa del Quindío que construimos en equipo en Salesforce. Me encargué de la administración: configuración de clientes y procesos, automatización del cobro, reportes, permisos y seguridad. Filtra por tipo de solución y abre cada parte para ver qué se hizo y por qué.",
+ "nota": "Proyecto demo en equipo, en una org Developer Edition, con datos de prueba y la pasarela de pagos en modo de pruebas.",
+ "cifras": [
+  [
+   "8",
+   "soluciones"
+  ],
+  [
+   "5",
+   "flows en uso"
+  ],
+  [
+   "3",
+   "tipos de Lead"
+  ],
+  [
+   "4",
+   "indicadores"
+  ]
+ ],
+ "proyectos": [
+  "captacion",
+  "cobro",
+  "pagos",
+  "portal",
+  "documentos",
+  "dashboard",
+  "seguridad",
+  "calidad"
+ ],
+ "ajustes": {
+  "captacion": {
+   "tags": [
+    "Lead",
+    "Record Types",
+    "Page Layouts",
+    "Validation Rules"
+   ],
+   "tec": {
+    "componentes": "3 Record Types de Lead, layouts por tipo, regla Inquilino_Requiere_Autorizacion_Centrale, flow Bienvenida Lead y plantillas de correo",
+    "herramientas": "Object Manager, conversión de Leads, Flow Builder"
+   }
+  },
+  "pagos": {
+   "dibujo": "pagosAdmin",
+   "cat": "Automatización / Pagos",
+   "filtro": "Automatización",
+   "titulo": "Seguimiento de pagos en línea",
+   "resumen": "Estados del cobro, reintentos con límite, tareas de atención manual y avisos al inquilino para cada pago en línea.",
+   "tags": [
+    "Flow",
+    "Tasks",
+    "Picklists",
+    "Wompi"
+   ],
+   "caso": {
+    "problema": "El inquilino paga en línea, y la administración necesita saber en qué va cada pago y atender a tiempo los que no se aprueban.",
+    "hecho": [
+     "Un objeto Transacción registra cada intento de pago con su enlace de Wompi.",
+     "El Cobro tiene un estado para cada etapa, de Pendiente a Pagado, incluido Requiere Atención Manual.",
+     "Cuando el pago se aprueba, un flow deja el Cobro en Pagado.",
+     "Si se rechaza, se envía un enlace nuevo, hasta 3 reintentos. Después, el Cobro pasa a Requiere Atención Manual y el flow Crear Task Atencion Manual crea una tarea para el equipo.",
+     "El inquilino recibe un aviso por correo en cada paso."
+    ],
+    "porque": [
+     "Un límite de reintentos hace que un pago que no avanza llegue a una persona.",
+     "Una tarea asignada deja registro de quién atendió cada caso y cuándo."
+    ],
+    "resultado": "Pago de prueba aprobado de punta a punta: el Cobro quedó en Pagado sin intervención manual. La pasarela está en modo de pruebas."
+   },
+   "tec": {
+    "componentes": "Flows Cobro Pagado al Aprobar Transacción y Crear Task Atencion Manual, estados del Cobro, contador de intentos",
+    "herramientas": "Flow Builder, Object Manager, Wompi (modo pruebas)"
+   }
+  },
+  "portal": {
+   "tags": [
+    "Experience Cloud",
+    "Guest User",
+    "Profiles",
+    "Seguridad"
+   ],
+   "caso": {
+    "hecho": [
+     "Portal de pagos creado en Experience Builder con usuario invitado, que no consume licencia.",
+     "El inquilino consulta con su documento y ve solo su nombre y lo pendiente.",
+     "Perfil invitado configurado con los permisos mínimos sobre los objetos del cobro.",
+     "En las pruebas se encontró que el portal mostraba el mismo cobro una vez por cada intento de pago; se reportó y se corrigió."
+    ],
+    "porque": [
+     "Mostrar lo mínimo protege los datos personales en una página pública.",
+     "En un sitio público cualquier permiso de más queda expuesto, por eso el perfil invitado se revisa permiso por permiso."
+    ]
+   },
+   "tec": {
+    "componentes": "Sitio de Experience Cloud, perfil de usuario invitado, permisos de objetos y campos",
+    "herramientas": "Experience Builder, Setup de perfiles"
+   }
+  },
+  "documentos": {
+   "dibujo": "documentosAdmin",
+   "cat": "Seguridad / Documentos",
+   "filtro": "Seguridad y datos",
+   "titulo": "Documentos de clientes con acceso controlado",
+   "resumen": "Los documentos de cada cliente se guardan fuera de Salesforce y solo quien tiene el permiso puede abrirlos.",
+   "tags": [
+    "Permission Sets",
+    "Lead",
+    "Contact",
+    "Seguridad"
+   ],
+   "caso": {
+    "problema": "Cédulas, certificados y soportes de ingresos son archivos pesados y sensibles. Guardarlos en Salesforce gasta un almacenamiento limitado y costoso, y no todos deberían poder verlos.",
+    "hecho": [
+     "Los documentos que suben los clientes se guardan en un almacenamiento externo y privado, y el Lead conserva su referencia.",
+     "La referencia se copia al Contacto al convertir el Lead.",
+     "El acceso a los documentos se da con el permission set Ver Documentos, persona por persona."
+    ],
+    "porque": [
+     "Guardar los archivos fuera de Salesforce ahorra almacenamiento.",
+     "Dar el acceso por permission set permite decidir quién ve documentos sensibles sin cambiar perfiles."
+    ],
+    "resultado": "Subida de documentos probada en el sitio demo: el archivo queda guardado y el Lead tiene su referencia. Limitación conocida: en el Contacto convertido se ve la referencia, no un botón para abrir el documento."
+   },
+   "tec": {
+    "componentes": "Campos de referencia en Lead y Contact, permission set Ver Documentos",
+    "herramientas": "Object Manager, Permission Sets"
+   }
+  },
+  "calidad": {
+   "dibujo": "calidadAdmin",
+   "titulo": "Calidad de datos y documentación",
+   "resumen": "Reglas de validación, historial de campos, limpieza de campos sin uso y documentación de cómo está configurado el sistema.",
+   "tags": [
+    "Validation Rules",
+    "Field History",
+    "Data Quality",
+    "Documentación"
+   ],
+   "caso": {
+    "problema": "Una org que crece a base de pruebas acumula campos sin uso y datos inconsistentes, y si nadie documenta cómo está configurada, cada cambio se vuelve un riesgo.",
+    "hecho": [
+     "Reglas de validación en los objetos clave, como el día de pago y la autorización del inquilino.",
+     "Historial de campos en el Contrato para saber quién cambió el estado o el valor del canon.",
+     "Limpieza de más de 20 campos sin uso, revisando antes con Where is this used? dónde se usaba cada uno.",
+     "Documentación del sistema: cómo está configurado cada objeto, permiso y flow, y por qué."
+    ],
+    "porque": [
+     "Validar en el sistema evita datos malos que luego rompen las automatizaciones; pasó con un contrato de prueba con día de pago 29.",
+     "Documentar el porqué de cada decisión permite que otra persona mantenga el sistema sin adivinar."
+    ],
+    "resultado": "Los datos de prueba cumplen las reglas y los campos sin uso se retiraron sin romper ninguna automatización."
+   },
+   "tec": {
+    "componentes": "Reglas de validación, Field History Tracking, revisión de uso de campos",
+    "herramientas": "Object Manager, Where is this used?, reportes"
+   }
+  }
+ }
+};
+
+// ---------- dibujos de las miniaturas ----------
+const C = {azul:"#2f5bea", indigo:"#4338ca", verde:"#16a34a", rojo:"#dc2626", ambar:"#d97706", gris:"#94a3b8", tinta:"#1e293b", fondo:"#f8fafc", borde:"#cbd5e1"};
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function caja(x,y,w,h,txt,color,sub){
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#fff" stroke="${color}" stroke-width="2"/>`+
+    `<text x="${x+w/2}" y="${y+h/2+(sub?-3:5)}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.tinta}">${esc(txt)}</text>`+
+    (sub?`<text x="${x+w/2}" y="${y+h/2+14}" text-anchor="middle" font-size="10.5" fill="#64748b">${esc(sub)}</text>`:"");
+}
+function flecha(x1,y1,x2,y2,color){
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color||C.gris}" stroke-width="2" marker-end="url(#pf)"/>`;
+}
+const defs = `<defs><marker id="pf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${C.gris}"/></marker></defs>`;
+function svg(cuerpo){return `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Arial,sans-serif" role="img">${defs}<rect width="400" height="250" fill="${C.fondo}"/>${cuerpo}</svg>`}
+
+// cadena horizontal de 4 pasos en dos filas
+function cadena(pasos,color){
+  const pos=[[20,40],[215,40],[215,150],[20,150]], w=165, h=58; let s="";
+  pasos.forEach((p,i)=>{s+=caja(pos[i][0],pos[i][1],w,h,p[0],color,p[1])});
+  s+=flecha(185,69,212,69)+flecha(297,98,297,147)+flecha(212,179,188,179);
+  return svg(s);
+}
+const DIBUJOS = {
+  captacion: ()=>cadena([["Formulario web","WordPress"],["Lead","con documentos"],["Conversión","valida autorización"],["Contacto + Oportunidad","tipo de cliente"]],C.azul),
+  cobro: ()=>{
+    let s=`<line x1="40" y1="130" x2="360" y2="130" stroke="${C.borde}" stroke-width="4" stroke-linecap="round"/>`;
+    const pts=[[60,"Día -5","Cobro creado",C.azul],[160,"Día de pago","Link de pago",C.indigo],[260,"Vence","Pasa a Vencido",C.ambar],[350,"Mora","Total en Mora",C.rojo]];
+    pts.forEach(([x,a,b,col],i)=>{s+=`<circle cx="${x}" cy="130" r="11" fill="${col}"/><text x="${x}" y="98" text-anchor="middle" font-size="12.5" font-weight="700" fill="${C.tinta}">${a}</text><text x="${x}" y="166" text-anchor="middle" font-size="11" fill="#475569">${b}</text>`});
+    s+=`<text x="200" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="${C.tinta}">Ciclo mensual de cada contrato</text><text x="200" y="212" text-anchor="middle" font-size="11.5" fill="#64748b">3 flows programados y uno al aprobar el pago</text>`;
+    return svg(s);
+  },
+  pagos: ()=>cadena([["Wompi","pago del inquilino"],["Webhook Apex","recibe el evento"],["Transacción","aprobada o rechazada"],["Cobro","Pagado o reintento"]],C.indigo),
+  portal: ()=>{
+    let s=`<rect x="50" y="26" width="300" height="200" rx="12" fill="#fff" stroke="${C.borde}" stroke-width="1.5"/><rect x="50" y="26" width="300" height="38" rx="12" fill="${C.indigo}"/><rect x="50" y="52" width="300" height="12" fill="${C.indigo}"/>`+
+      `<text x="70" y="50" font-size="13" font-weight="700" fill="#fff">Portal de pagos</text>`+
+      `<rect x="70" y="80" width="260" height="30" rx="7" fill="#f1f5f9" stroke="${C.borde}"/><text x="82" y="99" font-size="11.5" fill="#64748b">Documento del inquilino</text>`+
+      `<rect x="70" y="122" width="260" height="58" rx="8" fill="#fff" stroke="${C.borde}"/><text x="84" y="143" font-size="11" fill="#64748b">Cobro pendiente</text><text x="84" y="166" font-size="16" font-weight="800" fill="${C.tinta}">$ 1.250.000</text>`+
+      `<rect x="246" y="138" width="72" height="28" rx="7" fill="${C.azul}"/><text x="282" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Pagar</text>`+
+      `<text x="200" y="207" text-anchor="middle" font-size="10.5" fill="#64748b">Sin usuario ni contraseña: usuario invitado</text>`;
+    return svg(s);
+  },
+  documentos: ()=>cadena([["Formulario web","sube el archivo"],["AWS Lambda","recibe y guarda"],["Amazon S3","archivo privado"],["Salesforce","guarda la referencia"]],"#ea580c"),
+  dashboard: ()=>{
+    const k=[["Cobros vencidos","1",C.rojo],["En reintento","0",C.ambar],["Atención manual","0",C.indigo],["Total pendiente","$3,5 M",C.azul]];
+    let s=`<text x="24" y="34" font-size="14" font-weight="700" fill="${C.tinta}">Cartera de Cobros</text>`;
+    k.forEach(([t,v,col],i)=>{const x=24+(i%2)*182,y=50+Math.floor(i/2)*92;
+      s+=`<rect x="${x}" y="${y}" width="170" height="80" rx="10" fill="#fff" stroke="${C.borde}"/><rect x="${x}" y="${y}" width="5" height="80" rx="2" fill="${col}"/><text x="${x+18}" y="${y+28}" font-size="11.5" fill="#64748b">${t}</text><text x="${x+18}" y="${y+60}" font-size="24" font-weight="800" fill="${C.tinta}">${v}</text>`});
+    return svg(s);
+  },
+  seguridad: ()=>{
+    const capas=[["Perfil y permission sets","¿Qué objetos puede usar?",C.azul],["Permisos de campo (FLS)","¿Qué campos ve?",C.indigo],["Compartición (OWD)","¿Qué registros ve?","#7c3aed"]];
+    let s=""; capas.forEach(([a,b,col],i)=>{const y=30+i*66; s+=`<rect x="${40+i*14}" y="${y}" width="${320-i*28}" height="54" rx="10" fill="#fff" stroke="${col}" stroke-width="2"/><text x="200" y="${y+23}" text-anchor="middle" font-size="13" font-weight="700" fill="${C.tinta}">${a}</text><text x="200" y="${y+41}" text-anchor="middle" font-size="11" fill="#64748b">${b}</text>`});
+    return svg(s+`<text x="200" y="240" text-anchor="middle" font-size="11" fill="#64748b">Las tres capas deben permitir el acceso</text>`);
+  },
+  pagosAdmin: ()=>cadena([["Cobro","Pendiente"],["Pago en línea","enlace de Wompi"],["Rechazos","hasta 3 reintentos"],["Atención manual","tarea al equipo"]],C.indigo),
+  documentosAdmin: ()=>cadena([["Cliente","sube sus documentos"],["Almacenamiento","externo y privado"],["Permission set","Ver Documentos"],["Lead y Contacto","guardan la referencia"]],"#ea580c"),
+  calidadAdmin: ()=>cadena([["Reglas de validación","datos correctos"],["Historial de campos","quién cambió qué"],["Limpieza","campos sin uso"],["Documentación","cómo y por qué"]],C.verde),
+  calidad: ()=>cadena([["Repositorio Git","metadatos versionados"],["89 pruebas Apex","87 % de cobertura"],["Ensayo previo","sin aplicar cambios"],["Org nueva","despliegue comprobado"]],C.verde)
+};
+
+// ---------- proyectos ----------
+const PROYECTOS = [
+{ id:"captacion", filtro:"Captación y ventas", cat:"Captación / Leads", dibujo:"captacion",
+  titulo:"Captación digital de propietarios e inquilinos",
+  resumen:"Formulario web que crea Leads en Salesforce con sus documentos, y una conversión que exige la autorización de consulta en centrales de riesgo.",
+  tags:["Lead","Record Types","Validation Rules","Apex"],
+  caso:{
+    problema:"Una inmobiliaria recibe dos tipos de interesados: propietarios que quieren arrendar su inmueble e inquilinos que buscan uno. Cada uno trae datos y documentos distintos, y al inquilino no se le puede consultar en centrales de riesgo sin su autorización.",
+    hecho:[
+      "Un formulario por pasos en el sitio web crea el Lead en Salesforce con su tipo: Captación de Propietarios o Arrendamiento Digital.",
+      "Record Types y diseños de página distintos para cada tipo, con solo los campos que ese cliente necesita.",
+      "Los documentos (cédula, certificado de tradición y los del inquilino) se guardan fuera de Salesforce y el Lead conserva su referencia.",
+      "Una regla de validación impide convertir a un inquilino si no está marcada la autorización de centrales de riesgo.",
+      "Al convertir, se crean el Contacto y la Oportunidad del mismo tipo, con presupuesto, documento y referencias copiados.",
+      "Un flow envía el correo de bienvenida al nuevo Lead."],
+    porque:[
+      "La regla de validación hace cumplir la autorización en el sistema, en vez de depender de que alguien la revise a mano.",
+      "Separar por Record Type evita formularios con campos que no aplican y mantiene limpios los reportes por tipo de cliente."],
+    resultado:"Probado de punta a punta el 2 de diciembre de 2026 con un propietario y un inquilino de prueba: la conversión sin autorización se bloquea y con autorización crea el Contacto y la Oportunidad correctos.",
+    capturas:[]
+  },
+  tec:{ objetos:"Lead, Contact, Opportunity, Account", componentes:"3 Record Types de Lead, layouts por tipo, regla Inquilino_Requiere_Autorizacion_Centrale, trigger de conversión en Apex, flow Bienvenida Lead", herramientas:"WordPress (formulario), Salesforce Lead Conversion, Flow" }
+},
+{ id:"cobro", filtro:"Automatización", cat:"Automatización / Flows", dibujo:"cobro",
+  titulo:"Cobro mensual automático de arriendos",
+  resumen:"Flows que crean cada cobro 5 días antes del día de pago, marcan los vencidos y calculan la mora del contrato sin trabajo manual.",
+  tags:["Flow","Scheduled Flow","Roll-Up Summary","Validation Rules"],
+  caso:{
+    problema:"Cada mes hay que generar el cobro de cada contrato activo, enviar el enlace de pago, detectar los atrasos y saber cuánto debe cada inquilino. Hecho a mano, depende de que alguien se acuerde.",
+    hecho:[
+      "Generacion Diaria de Cobros: un flow programado que corre cada madrugada, revisa los contratos activos y crea el Cobro del periodo cuando faltan 5 días para el día de pago. No lo duplica si ya existe.",
+      "El mismo flow crea la Transacción con el enlace de pago y avisa al inquilino por correo.",
+      "Marcar Cobros Vencidos: otro flow programado pasa a Vencido los cobros con la fecha cumplida.",
+      "Un campo de resumen (Roll-Up) en el Contrato suma el Total en Mora, y los días de mora se calculan solos.",
+      "Cobro Pagado al Aprobar Transacción: cuando el pago se aprueba, el Cobro queda Pagado.",
+      "Los errores de cualquier flow llegan por correo al administrador."],
+    porque:[
+      "Flows en lugar de código: un administrador puede mantenerlos y revisar cada versión.",
+      "El día de pago solo admite del 1 al 28, porque febrero no tiene 29, 30 ni 31 todos los años.",
+      "Se probó cada flow con Debug en modo rollback antes de activarlo, para no dejar datos de prueba."],
+    resultado:"El ciclo completo funciona en la org: cobro creado con su enlace, pago aprobado que lo marca Pagado, y un cobro sin pagar que pasó a Vencido y sumó a la mora del contrato.",
+    capturas:[
+      ["m4-versiones","Versiones del flow Generacion Diaria de Cobros: la versión activa y su descripción; las anteriores quedan para volver atrás."],
+      ["m4-flows-menu","Lista de flows en Setup, con el menú para ver detalles y versiones."],
+      ["m4-debug","Debug en Flow Builder con la opción de ejecutar en modo rollback, sin guardar cambios."],
+      ["m9-process-auto","Process Automation Settings: los errores de los flows se envían por correo al administrador."]]
+  },
+  tec:{ objetos:"Contrato Arrendamiento, Cobro, Transacción", componentes:"2 flows programados, 1 flow al aprobar la Transacción, Roll-Up Total en Mora, fórmula de días de mora, regla Dia_de_Pago_Valido", herramientas:"Flow Builder, Debug en modo rollback, correos de error de Process Automation" }
+},
+{ id:"pagos", filtro:"Integraciones", cat:"Integraciones / Pagos", dibujo:"pagos",
+  titulo:"Pagos en línea con Wompi",
+  resumen:"Cada cobro tiene su enlace de pago; un webhook en Apex confirma el pago, marca el cobro y maneja los rechazos con reintentos.",
+  tags:["Apex REST","Webhook","Wompi","Flow"],
+  caso:{
+    problema:"El inquilino necesita pagar en línea con medios colombianos, y Salesforce tiene que enterarse solo de si el pago se aprobó o se rechazó, sin que nadie lo revise a mano.",
+    hecho:[
+      "Cada intento de pago es una Transacción con su enlace de Wompi.",
+      "Un servicio REST en Apex recibe el aviso (webhook) de Wompi y actualiza la Transacción.",
+      "Se guarda el identificador de cada evento de Wompi para no procesar dos veces el mismo aviso.",
+      "Si el pago se aprueba, un flow deja el Cobro en Pagado.",
+      "Si se rechaza, se crea un enlace nuevo, hasta 3 reintentos. Después, el Cobro queda en Requiere Atención Manual, se crea una tarea y se avisa al inquilino."],
+    porque:[
+      "Un flow no puede recibir llamadas de un sistema externo; para eso se usa una clase Apex expuesta como servicio REST.",
+      "Las pasarelas pueden reenviar el mismo evento; guardar su identificador evita marcar o cobrar dos veces.",
+      "Los reintentos tienen límite para que un pago que no avanza llegue a una persona."],
+    resultado:"Pago de prueba aprobado de punta a punta: Transacción aprobada por el webhook y Cobro en Pagado. La pasarela está en modo de pruebas.",
+    capturas:[]
+  },
+  tec:{ objetos:"Cobro, Transacción, Task", componentes:"Clase Apex REST del webhook, flow Cobro Pagado al Aprobar Transacción, flow Crear Task Atencion Manual, contador de intentos en el Cobro", herramientas:"Wompi (modo pruebas), Apex, Flow" }
+},
+{ id:"portal", filtro:"Portal y sitio", cat:"Experience Cloud / Portal", dibujo:"portal",
+  titulo:"Portal de pagos para inquilinos",
+  resumen:"Sitio en Experience Cloud donde el inquilino consulta lo que debe y paga sin crear usuario, viendo solo lo pendiente.",
+  tags:["Experience Cloud","Guest User","Apex","Seguridad"],
+  caso:{
+    problema:"El inquilino necesita ver cuánto debe y pagar, pero no tiene sentido darle una licencia ni pedirle que cree una cuenta.",
+    hecho:[
+      "Portal de pagos en Experience Cloud con usuario invitado, que no consume licencia.",
+      "El inquilino consulta con su documento y ve solo su nombre y lo pendiente; el portal ya no devuelve su correo.",
+      "La consulta la hace una clase Apex con los permisos mínimos del perfil invitado.",
+      "Se corrigió un error encontrado en las pruebas: el portal mostraba el mismo cobro una vez por cada intento de pago."],
+    porque:[
+      "Mostrar lo mínimo protege los datos personales en una página pública.",
+      "Desde la versión 67 de la API, Apex respeta los permisos del usuario: el perfil invitado debe tener justo lo necesario, ni más ni menos."],
+    resultado:"El inquilino de prueba ve su cobro pendiente una sola vez y puede pagarlo desde el portal.",
+    capturas:[]
+  },
+  tec:{ objetos:"Cobro, Transacción, Contact", componentes:"Sitio de Experience Cloud, perfil de usuario invitado, clase Apex de consulta con sus pruebas", herramientas:"Experience Builder, Apex" }
+},
+{ id:"documentos", filtro:"Integraciones", cat:"Integraciones / AWS", dibujo:"documentos",
+  titulo:"Documentos en Amazon S3 vía Lambda",
+  resumen:"Los documentos que suben los clientes se guardan en Amazon S3 por medio de una función Lambda, y Salesforce guarda solo la referencia.",
+  tags:["AWS S3","Lambda","Named Credential","Integración"],
+  caso:{
+    problema:"Cédulas, certificados y soportes de ingresos son archivos pesados y sensibles. Guardarlos en Salesforce gasta un almacenamiento limitado y costoso.",
+    hecho:[
+      "El formulario web envía cada archivo a una función AWS Lambda, que lo guarda en un bucket privado de S3.",
+      "Salesforce guarda la clave del archivo en el Lead, y se copia al Contacto al convertir.",
+      "Para ver un documento desde Salesforce se usa una credencial externa, disponible solo para quien tiene el permiso de ver documentos."],
+    porque:[
+      "S3 es más barato para archivos y el bucket privado no expone los documentos en internet.",
+      "Dar el acceso por permission set permite decidir persona por persona quién ve documentos."],
+    resultado:"Subida de documentos probada en el sitio demo: el archivo llega a S3 y el Lead guarda su referencia. Limitación conocida: en el Contacto convertido se ve la clave, no un botón para abrir el documento.",
+    capturas:[]
+  },
+  tec:{ objetos:"Lead, Contact", componentes:"Función AWS Lambda, bucket S3 privado, External Credential y permission set Ver Documentos", herramientas:"AWS, WordPress, Salesforce Named Credentials" }
+},
+{ id:"dashboard", filtro:"Reportes", cat:"Reportes / Dashboards", dibujo:"dashboard",
+  titulo:"Dashboard de cartera de cobros",
+  resumen:"Cuatro indicadores para saber en un vistazo cuánto se debe: vencidos, en reintento, en atención manual y total pendiente.",
+  tags:["Reports","Dashboards","Running User"],
+  caso:{
+    problema:"La administración necesita ver la cartera del mes sin abrir cobro por cobro.",
+    hecho:[
+      "Cuatro reportes en una carpeta propia: Cobros Vencidos, En Reintento, Atención Manual y Total Pendiente.",
+      "El dashboard Cartera de Cobros los reúne y se ve como un usuario fijo, para que todos vean las mismas cifras.",
+      "Las cifras se comprobaron contra una consulta directa a los datos."],
+    porque:[
+      "Un dashboard con usuario fijo muestra lo mismo a cualquiera que lo abra; si se viera como cada usuario, cada quien vería cifras distintas según sus permisos."],
+    resultado:"Con los datos de prueba del 13 de noviembre: 1 cobro vencido, 0 en reintento, 0 en atención manual y $3,5 M pendientes, igual que en la consulta directa.",
+    capturas:[]
+  },
+  tec:{ objetos:"Cobro", componentes:"4 reportes, dashboard Cartera de Cobros", herramientas:"Report Builder, Dashboard Builder" }
+},
+{ id:"seguridad", filtro:"Seguridad y datos", cat:"Seguridad / Accesos", dibujo:"seguridad",
+  titulo:"Seguridad y control de acceso",
+  resumen:"Acceso configurado por capas: perfiles, permission sets, permisos de campo y compartición, con MFA obligatorio y revisión de accesos.",
+  tags:["Profiles","Permission Sets","FLS","Sharing"],
+  caso:{
+    problema:"Un sistema con datos personales y pagos tiene que dejar ver a cada persona solo lo que necesita, también a los visitantes de los sitios públicos.",
+    hecho:[
+      "Permission sets por tarea, como el de acceso a los campos propios del proyecto, en lugar de cambiar los perfiles.",
+      "MFA obligatorio para los usuarios internos.",
+      "Valores de compartición por defecto (OWD) revisados para cada objeto.",
+      "Perfiles de invitado con lo mínimo para cada uno de los sitios públicos.",
+      "Revisión de accesos con Setup Audit Trail y Login History."],
+    porque:[
+      "En Salesforce un campo nuevo queda oculto incluso para quien lo crea hasta que se da permiso de campo; un permission set lo resuelve sin tocar perfiles.",
+      "Perfil mínimo y permisos por tarea hacen fácil quitar un acceso sin romper otros."],
+    resultado:"Los usuarios ven solo lo que su trabajo pide y los sitios públicos exponen lo mínimo.",
+    capturas:[
+      ["m1-perfil-permisos","Permisos de objetos del perfil System Administrator: lectura, creación, edición y borrado por objeto."],
+      ["m1-sharing","Sharing Settings: acceso por defecto, interno y externo, de cada objeto."]]
+  },
+  tec:{ objetos:"Todos los del proyecto", componentes:"Permission sets, MFA, OWD, perfiles de invitado de los sitios", herramientas:"Setup, Setup Audit Trail, Login History" }
+},
+{ id:"calidad", filtro:"Seguridad y datos", cat:"Datos / Despliegue", dibujo:"calidad",
+  titulo:"Calidad de datos, pruebas y despliegue",
+  resumen:"Reglas de validación, historial de campos, limpieza de campos sin uso, 89 pruebas Apex y despliegue ensayado en una org nueva.",
+  tags:["Validation Rules","Field History","Git","Deploy"],
+  caso:{
+    problema:"Una org que crece a base de pruebas acumula campos sin uso y datos inconsistentes, y un cambio sin control puede romper lo que ya funciona.",
+    hecho:[
+      "Reglas de validación en los objetos clave, como el día de pago y la autorización del inquilino.",
+      "Historial de campos en el Contrato para saber quién cambió el estado o el valor del canon.",
+      "Limpieza de más de 20 campos sin uso, revisando antes dónde se usaba cada uno.",
+      "Todo el proyecto en un repositorio Git, con un manifiesto de despliegue de 25 tipos de metadatos.",
+      "Cada despliegue se ensaya primero sin aplicar cambios, y el proyecto completo se desplegó en una org nueva para comprobar que funciona fuera de la original."],
+    porque:[
+      "Validar en el sistema evita datos malos que luego rompen las automatizaciones; pasó con un contrato de prueba con día de pago 29.",
+      "Un repositorio permite saber qué cambió y volver atrás, algo que los clics en Setup no permiten."],
+    resultado:"89 pruebas Apex pasan con 87 % de cobertura, y el despliegue a una org nueva quedó ensayado.",
+    capturas:[["m6-deleted","Campos del objeto Contrato Arrendamiento, con los botones de campos borrados e historial."]]
+  },
+  tec:{ objetos:"Contrato Arrendamiento, Cobro, Lead, Contact, Inmueble", componentes:"Reglas de validación, Field History Tracking, package.xml, clases de prueba", herramientas:"Salesforce CLI, Git, VS Code" }
+}
+];
+
+// ---------- perfil ----------
+for (const id in (PERFIL.ajustes||{})) { const p=PROYECTOS.find(x=>x.id===id); const a=PERFIL.ajustes[id];
+  for (const k in a) { if (k==="caso"||k==="tec") Object.assign(p[k],a[k]); else p[k]=a[k]; } }
+const VISIBLES = PROYECTOS.filter(p=>PERFIL.proyectos.includes(p.id));
+document.getElementById("intro").textContent = PERFIL.intro;
+document.getElementById("nota").textContent = PERFIL.nota;
+document.getElementById("cifras").innerHTML = PERFIL.cifras.map(([v,t])=>`<div class="cifra"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("");
+
+// ---------- interfaz ----------
+const FILTROS = ["Todos",...["Captación y ventas","Automatización","Integraciones","Portal y sitio","Reportes","Seguridad y datos"].filter(f=>VISIBLES.some(p=>p.filtro===f))];
+const rejilla = document.getElementById("rejilla"), filtros = document.getElementById("filtros");
+let filtroActual = "Todos";
+function pintarFiltros(){
+  filtros.innerHTML = FILTROS.map(f=>`<button type="button" aria-pressed="${f===filtroActual}">${f}</button>`).join("");
+  [...filtros.children].forEach((b,i)=>b.onclick=()=>{filtroActual=FILTROS[i];pintarFiltros();pintarTarjetas()});
+}
+function pintarTarjetas(){
+  const lista = VISIBLES.filter(p=>filtroActual==="Todos"||p.filtro===filtroActual);
+  rejilla.innerHTML = lista.map(p=>`<article class="tarjeta">
+    <div class="miniatura">${DIBUJOS[p.dibujo]()}</div>
+    <div class="cuerpo"><span class="categoria">${esc(p.cat)}</span><h3>${esc(p.titulo)}</h3><p>${esc(p.resumen)}</p>
+    <div class="etiquetas">${p.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+    <div class="acciones"><button class="primario" data-id="${p.id}" data-tab="caso">Caso de uso</button><button class="secundario" data-id="${p.id}" data-tab="tec">Detalles técnicos</button></div></div></article>`).join("");
+  rejilla.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>abrir(b.dataset.id,b.dataset.tab));
+}
+const velo=document.getElementById("velo"), contenido=document.getElementById("contenido");
+const tabCaso=document.getElementById("tab-caso"), tabTec=document.getElementById("tab-tec");
+let actual=null;
+function lista(a){return `<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
+function mostrar(tab){
+  const p=actual; tabCaso.setAttribute("aria-selected",tab==="caso"); tabTec.setAttribute("aria-selected",tab==="tec");
+  if(tab==="caso"){
+    const c=p.caso;
+    contenido.innerHTML=`<h4>El problema</h4><p>${esc(c.problema)}</p><h4>Qué se hizo</h4>${lista(c.hecho)}<h4>Por qué así</h4>${lista(c.porque)}<h4>Resultado</h4><p>${esc(c.resultado)}</p>`+
+      (c.capturas.length?`<h4>Capturas de la org</h4>`+c.capturas.map(([f,t])=>`<figure><img src="img/${f}.webp" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join(""):"");
+  } else {
+    const t=p.tec;
+    contenido.innerHTML=`<h4>Cómo encaja</h4><div class="diagrama">${DIBUJOS[p.dibujo]()}</div><h4>Ficha técnica</h4><table class="tabla"><tr><td>Objetos</td><td>${esc(t.objetos)}</td></tr><tr><td>Componentes</td><td>${esc(t.componentes)}</td></tr><tr><td>Herramientas</td><td>${esc(t.herramientas)}</td></tr><tr><td>Etiquetas</td><td>${esc(p.tags.join(", "))}</td></tr></table>`;
+  }
+  contenido.querySelectorAll("figure img").forEach(i=>i.onclick=()=>{zoom.querySelector("img").src=i.src;zoom.classList.add("abierto")});
+}
+function abrir(id,tab){
+  actual=PROYECTOS.find(p=>p.id===id);
+  document.getElementById("cat-ventana").textContent=actual.cat;
+  document.getElementById("titulo-ventana").textContent=actual.titulo;
+  mostrar(tab); velo.classList.add("abierto"); velo.scrollTop=0; document.body.style.overflow="hidden";
+}
+function cerrar(){velo.classList.remove("abierto");document.body.style.overflow=""}
+tabCaso.onclick=()=>mostrar("caso"); tabTec.onclick=()=>mostrar("tec");
+document.getElementById("cerrar").onclick=cerrar;
+velo.onclick=e=>{if(e.target===velo)cerrar()};
+const zoom=document.getElementById("zoom"); zoom.onclick=()=>zoom.classList.remove("abierto");
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(zoom.classList.contains("abierto"))zoom.classList.remove("abierto");else cerrar()}});
+// contacto
+const enlaces=[["linkedin","LinkedIn"],["trailhead","Trailhead"],["demo","Ver demo"],["email","Correo"]]
+  .filter(([k])=>CONTACTO[k]).map(([k,t])=>`<a href="${k==="email"?"mailto:"+esc(CONTACTO[k]):esc(CONTACTO[k])}" target="_blank" rel="noopener">${t}</a>`);
+document.getElementById("contacto").innerHTML=enlaces.join("");
+pintarFiltros(); pintarTarjetas();
+</script>
+</body>
+</html>
